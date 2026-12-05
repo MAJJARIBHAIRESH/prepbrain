@@ -21,7 +21,7 @@ r = get_retriever()
 
 with st.sidebar:
     st.header("Settings")
-    use_llm = st.toggle("Write answer with Ollama", value=False)
+    use_llm = st.toggle("Write answer with Ollama (local only)", value=False)
     st.header("Filters (optional)")
     company = st.selectbox("Company", ["Any"] + r.known["company"])
     year = st.selectbox("Year", ["Any"] + r.known["year"])
@@ -40,9 +40,9 @@ if question:
     elif use_llm:
         try:
             text = generate_answer(query, hits[:3])
-        except OllamaError as e:
-            st.error(str(e))
-            text = hits[0].chunk.text.replace("\n", ": ", 1) + "  \n*(retrieval-only fallback)*"
+        except OllamaError:
+            st.info("Local Ollama server not detected — showing direct retrieval answer.")
+            text = hits[0].chunk.text.replace("\n", ": ", 1)
         st.markdown(f"**Answer:** {text}")
     else:
         st.markdown(f"**Answer:** {hits[0].chunk.text.replace(chr(10), ': ', 1)}")

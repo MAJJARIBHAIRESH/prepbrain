@@ -1,48 +1,36 @@
-# PrepBrain: RAG over your interview-prep notes
+# ⚡ ResolveAI: Autonomous Customer Resolution Agent
 
-Ask a question, get an answer from your own notes with the exact source (file, section, page or video timestamp). If the notes don't cover it, it says "Not in your notes."
+An end-to-end agentic customer support system built with **LangGraph** and **Streamlit** that autonomously investigates refund requests, enforces company return policies, scores fraud risk, and routes high-risk edge cases to a **Human-in-the-Loop (HITL)** operator queue.
 
-## Planned structure
-```
-prepbrain/
-  requirements.txt        scikit-learn, streamlit
-  app.py                  Streamlit chat UI
-  eval.py                 Recall@5, citation accuracy, correct refusals
-  test_questions.json     ~30 questions from your own notes
-  src/ingest.py           load notes, split by "## " topic, attach metadata
-  src/rag.py              query rewrite, metadata filter, TF-IDF search, refusal, citations
-  data/notes/*.md         your notes (metadata header + one "## " section per topic)
-```
+## ✨ Key Features
+- **Multi-Step LangGraph State Machine (`src/agent.py`)**: Orchestrates structured reasoning across `Parse Request` → `Gather Evidence` → `Policy & Risk Evaluation` → `Auto-Execute / Escalate`.
+- **5-Tool Agentic Backend (`src/tools.py`)**: Integrates `order_lookup`, `customer_history`, `policy_search`, `fraud_check`, and `create_refund`.
+- **Policy & Risk Guardrails**:
+  - **Auto-Approves** valid requests within the 30-day return window under `$100` with low fraud risk.
+  - **Escalates to Human Operator** when refund amounts exceed `$100` or when historical refund rates trigger high fraud alerts.
+  - **Auto-Rejects** expired returns (`> 30 days`) and final-sale items (e.g., digital gift cards).
+- **Interactive Command Center UI (`app.py`)**: Features live KPI counters, one-click test scenarios, a step-by-step tool execution trace, and a Human Operator Approval Queue.
 
-## Note file format
-```
-company: Amazon
-year: 2026
-topic: graphs
-difficulty: medium
-source: my_notes.pdf
----
-## Sliding window technique
-Your notes here...
-(page 3)        or   [00:09:45] for a video timestamp
+## 🗂️ Project Structure
+```text
+resolveai/
+  requirements.txt      langgraph, langchain-core, streamlit
+  app.py                Customer Simulator & HITL Operator Dashboard
+  README.md             Project documentation
+  src/
+    tools.py            Simulated order, customer, policy, fraud, and refund tools
+    agent.py            LangGraph workflow, guardrails, and audit logging
 ```
 
-## How it works
-1. Ingest: split by topic, not token count. Attach company, year, topic, difficulty and source metadata.
-2. Embed: TF-IDF vectors, so no API key is needed. Swap in sentence-transformers or an API embedding later.
-3. Query rewrite: map vague phrases to clear terms ("that sliding window thing" becomes "sliding window technique").
-4. Metadata filter: "Amazon graph questions from 2026" searches only chunks where company=Amazon and year=2026.
-5. Retrieve: top-k by cosine similarity.
-6. Refuse: if the best score is below a threshold, answer "Not in your notes."
-7. Cite: every answer shows its source.
-
-## Run
+## 🚀 Quickstart
 ```bash
 pip install -r requirements.txt
-python src/ingest.py data/notes   # preview chunks and metadata
-python eval.py                    # measure your numbers
-streamlit run app.py              # chat UI
+streamlit run app.py
 ```
 
-## Evaluate
-Write about 30 questions from your own notes. Use `expected_chunk` = `file_stem#section_number`, or `null` for questions your notes don't cover. Only put the measured numbers on your resume.
+## 🧪 Built-In Test Scenarios
+- **`ORD-101` ($79.99 Headphones, 8 days old)** → `AUTO_APPROVED`
+- **`ORD-102` ($449.00 4K Monitor, 5 days old)** → `ESCALATED` (exceeds $100 autonomous limit)
+- **`ORD-104` ($95.00 Keyboard, 80% past refund rate)** → `ESCALATED` (high fraud risk)
+- **`ORD-103` ($65.00 Shoes, 42 days old)** → `REJECTED` (outside 30-day window)
+- **`ORD-105` ($50.00 Digital Gift Card)** → `REJECTED` (non-refundable category)

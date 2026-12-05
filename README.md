@@ -1,13 +1,18 @@
 <div align="center">
 
+<div align="center">
+
 # 🧠 PrepBrain
 ### *Stop scrolling through messy folders at 2 AM before an interview. Just ask your notes.*
 
+[![Live Demo](https://shields.io🚀_Live_Demo-Open_PrepBrain-FF4B4B?style=for-the-badge)](https://prepbrain-94zw6qqyjeqevxnvrtzbnp.streamlit.app/)
+
 [![Python](https://shields.io)](https://python.org)
-[![Streamlit](https://shields.io)](https://streamlit.io)
+[![Streamlit](https://shields.io)](https://prepbrain-94zw6qqyjeqevxnvrtzbnp.streamlit.app/)
 [![Scikit-Learn](https://shields.io)](https://scikit-learn.org)
 [![Ollama](https://shields.io)](https://ollama.com)
 [![Eval](https://shields.io)](#📊-30-question-benchmark-results)
+
 
 ---
 
